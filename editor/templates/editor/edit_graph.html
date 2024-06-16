@@ -1,6 +1,13 @@
 {% extends 'editor/base.html' %}
 {% block title %}Welcome to ARGO{% endblock %}
 {% block content %}
-<h1>Edit graphs</h1>
-<div>TODO</div>
+<h1>Edit graph</h1>
+<form>
+    <label for="graph-name">Name</label>
+    <input id="graph-name" name="graph-name" value="{{ name }}"/>
+</form>
+<div id="editor-container"></div>
+{{ nodes|json_script:"nodes" }}
+{{ edges|json_script:"edges" }}
+{% include "built/edit_graph.html" %}
 {% endblock %}
