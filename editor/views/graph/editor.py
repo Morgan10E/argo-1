@@ -4,7 +4,8 @@ from django.contrib.auth.decorators import login_required
 
 
 def list_graphs(request):
-    context = {}
+    graphs = models.Graph.objects.all()
+    context = { "graphs": graphs }
     return render(request, "editor/list_graphs.html", context)
 
 

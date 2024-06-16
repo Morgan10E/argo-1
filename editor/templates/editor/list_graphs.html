@@ -2,5 +2,27 @@
 {% block title %}Welcome to ARGO{% endblock %}
 {% block content %}
 <h1>List all graphs</h1>
-<div>TODO</div>
+<div>
+    <a href="/editor/edit_graph/" class="button">
+        Create new graph
+    </a>
+    <table id="graph-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for graph in graphs %}
+                <tr>
+                    {{ graph.id }}
+                </tr>
+                <tr>
+                    <a href="/editor/edit_graph/{{ graph.id }}">{{ graph.name }}</a>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}
