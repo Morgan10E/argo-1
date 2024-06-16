@@ -2,7 +2,7 @@ from django.urls import path
 import editor.views
 
 
-app_name = 'core'
+app_name = 'editor'
 
 urlpatterns = [
     path("", editor.views.list_graphs),

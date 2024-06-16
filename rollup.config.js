@@ -8,6 +8,7 @@ function getHtmlSnippet(jsFilename) {
 {% comment %}
 This file was generated with 'npm run build'.
 {% endcomment %}
+{% load static %}
 <script src="{% static '${jsFilename}' %}" type="text/javascript"></script>
 `
   return htmlSnippet
@@ -38,6 +39,7 @@ function createHtmlScriptSnippet(fileOut) {
       const fileName = path.join(dirName, `${pageName}.html`)
       fs.mkdirSync(dirName, { recursive: true });
       fs.writeFileSync(fileName, htmlSnippet)
+      console.log(`Wrote HTML snippet to ${fileName}`)
     }
   }
 }
