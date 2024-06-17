@@ -18,6 +18,11 @@
         <div class="node-inputs">
             <label for="node-name">Node name</label>
             <input id="node-name" name="node-name" value="{{ name }}"/>
+            <label for="editing-mode">Editing mode</label>
+            <select id="editing-mode" name="editing-mode">
+                <option value="node-select" selected>Node select</option>
+                <option value="edge-add">Add edge</option>
+            </select>
         </div>
     </div>
 </div>

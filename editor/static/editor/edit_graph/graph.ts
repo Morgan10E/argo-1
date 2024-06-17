@@ -57,7 +57,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             .attr("d", d3.symbol(d3.symbolAsterisk)) // node radius
             // @ts-ignore 
             .call(drag())
-            .on("click", onClick)
+            .on("click", onNodeClick)
 
         const label = gLabel
             .selectAll("text")
@@ -101,12 +101,30 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         update()
     })
 
-    function onClick(event) {
+    const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
+    function onNodeClick(event) {
         // clear current selection
         // TODO allow multiple select
-        clearSelection()
-        event.currentTarget.classList.add('selected-node')
-        nodeNameInput.value = event.currentTarget.__data__.name
+        if (modeInput.value === 'node-select') {
+            clearSelection()
+            event.currentTarget.classList.add('selected-node')
+            nodeNameInput.value = event.currentTarget.__data__.name
+        } else if (modeInput.value === 'edge-add') {
+            // @ts-ignore
+            const selectedNodes = getSelectedNodes().map(node => node.__data__)
+            const targetNode = event.currentTarget.__data__
+            for (const selectedNode of selectedNodes) {
+                const newLink = {
+                    source: selectedNode,
+                    target: targetNode,
+                }
+                if (links.filter(link => link.source === newLink.source && link.target === newLink.target).length === 0) {
+                    links.push(newLink)
+                }
+                // TODO update edges?
+            }
+            update()
+        }
     }
   
   
