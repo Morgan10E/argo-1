@@ -36,17 +36,20 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
     const gNode = svg.append("g")
         .attr("cursor", "pointer")
         .attr("pointer-events", "all");
+
+    const gLabel = svg.append("g")
+        .attr("class", "labels");
   
     
     function update() {
-        var link = gLink
+        const link = gLink
           .attr("stroke", "#aaa")
           .selectAll("line")
           .data(links)
           .join("line")
       
         // Initialize the nodes
-        var node = gNode
+        const node = gNode
           .selectAll("circle")
           .data(nodes)
           .join("circle")
@@ -54,6 +57,11 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             // @ts-ignore 
             .call(drag())
             .on("click", onClick)
+
+        const label = gLabel
+            .selectAll("text")
+            .data(nodes)
+            .join("text")
 
         link
             .attr("x1", d => d.source.x)
@@ -64,6 +72,11 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         node
             .attr("cx", d => d.x)
             .attr("cy", d => d.y);
+
+        label
+            .attr("dx", d => d.x)
+            .attr("dy", d => d.y - 10)
+            .text(d => d.name );
     // TODO onChange
     }
 
@@ -71,7 +84,10 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
     function onClick(event) {
         const nodeData = event.currentTarget.__data__ as Node
         nodeNameInput.value = nodeData.name
-        nodeNameInput.addEventListener('input', () => nodeData.name = nodeNameInput.value)
+        nodeNameInput.addEventListener('input', () => {
+            nodeData.name = nodeNameInput.value
+            update()
+        })
     }
   
   
