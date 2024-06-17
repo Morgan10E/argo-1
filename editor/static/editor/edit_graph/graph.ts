@@ -50,10 +50,11 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
       
         // Initialize the nodes
         const node = gNode
-          .selectAll("circle")
+          .attr("stroke", "#aaa")
+          .selectAll("path")
           .data(nodes)
-          .join("circle")
-            .attr("r", 5) // node radius
+          .join("path")
+            .attr("d", d3.symbol(d3.symbolAsterisk)) // node radius
             // @ts-ignore 
             .call(drag())
             .on("click", onClick)
@@ -70,8 +71,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             .attr("y2", d => d.target.y);
     
         node
-            .attr("cx", d => d.x)
-            .attr("cy", d => d.y);
+            .attr("transform", d => `translate(${d.x}, ${d.y})`)
 
         label
             .attr("dx", d => d.x)
