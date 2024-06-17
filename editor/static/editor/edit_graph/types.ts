@@ -1,6 +1,8 @@
 export type Node = {
     id: string
     name: string
+    x: number
+    y: number
 }
 
 export type Edge = {
