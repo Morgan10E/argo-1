@@ -26,6 +26,18 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         .attr("height", height)
         .attr("viewBox", [-width / 2, -height / 2, width, height])
         .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif; user-select: none; border: 1px solid red");
+
+    // arrowhead definition
+    svg.append("defs").append("marker")
+        .attr("id", "arrow-marker")
+        .attr("viewBox", "0 -5 10 10")
+        .attr("refX", 38)
+        .attr("refY", 0)
+        .attr("markerWidth", 6)
+        .attr("markerHeight", 6)
+        .attr("orient", "auto")
+        .append("path")
+        .attr("d", 'M0,-5L10,0L0,5');
   
     const gLink = svg.append("g")
         .attr("fill", "none")
@@ -68,7 +80,8 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             .attr("x1", d => d.source.x)
             .attr("y1", d => d.source.y)
             .attr("x2", d => d.target.x)
-            .attr("y2", d => d.target.y);
+            .attr("y2", d => d.target.y)
+            .attr("marker-end", d => `url(${new URL(`#arrow-marker`, window.location.href)})`);
     
         node
             .attr("transform", d => `translate(${d.x}, ${d.y})`)
