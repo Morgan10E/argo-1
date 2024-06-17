@@ -1,6 +1,8 @@
 {% extends 'editor/base.html' %}
 {% block title %}Welcome to ARGO{% endblock %}
 {% block content %}
+{% load static %}
+<link rel="stylesheet" type=text/css href="{% static 'editor/edit_graph/style.css' %}">
 <h1>Edit graph</h1>
 <form>
     <label for="graph-name">Name</label>

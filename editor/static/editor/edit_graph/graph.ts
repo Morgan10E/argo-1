@@ -79,15 +79,34 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             .text(d => d.name );
     // TODO onChange
     }
+    
+    function getSelectedNodes() {
+        return Array.from(graphContainer.getElementsByClassName('selected-node'))
+    }
+
+    function clearSelection() {
+        const selectedNodes = getSelectedNodes()
+        for (const node of selectedNodes) {
+            node.classList.remove('selected-node')
+        }
+    }
 
     const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+    nodeNameInput.addEventListener('input', () => {
+        const selectedNodes = getSelectedNodes()
+        for (const node of selectedNodes) {
+            // @ts-ignore
+            node.__data__.name = nodeNameInput.value
+        }
+        update()
+    })
+
     function onClick(event) {
-        const nodeData = event.currentTarget.__data__ as Node
-        nodeNameInput.value = nodeData.name
-        nodeNameInput.addEventListener('input', () => {
-            nodeData.name = nodeNameInput.value
-            update()
-        })
+        // clear current selection
+        // TODO allow multiple select
+        clearSelection()
+        event.currentTarget.classList.add('selected-node')
+        nodeNameInput.value = event.currentTarget.__data__.name
     }
   
   
