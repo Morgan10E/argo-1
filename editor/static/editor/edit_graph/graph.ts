@@ -11,17 +11,21 @@ import { Edge, Node } from "./types";
 const width = 640;
 const height = 400;
 
-export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edges: Edge[], onChange?: (graphData: { nodes: Node[], edges: Edge[] }) => void) {
+function getFirstChildWithClassname(element, classname: string) {
+    return element.getElementsByClassName(classname)[0]
+}
+
+export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edges: Edge[]) {
     const nodesMap = {}
-  nodes.forEach(node => nodesMap[node.id] = node)
-  const links = edges.map(link => ({ source: nodesMap[link.from_node_id], target: nodesMap[link.to_node_id] }));
+    nodes.forEach(node => nodesMap[node.id] = node)
+    const links = edges.map(link => ({ source: nodesMap[link.from_node_id], target: nodesMap[link.to_node_id] }));
   
     // Create the SVG container, a layer for the links and a layer for the nodes.
     const svg = d3.create("svg")
         .attr("width", width)
         .attr("height", height)
         .attr("viewBox", [-width / 2, -height / 2, width, height])
-        .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif; user-select: none;");
+        .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif; user-select: none; border: 1px solid red");
   
     const gLink = svg.append("g")
         .attr("fill", "none")
@@ -43,11 +47,13 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
       
         // Initialize the nodes
         var node = gNode
-          .attr("r", 5) // node radius
           .selectAll("circle")
           .data(nodes)
           .join("circle")
-            .call(drag());
+            .attr("r", 5) // node radius
+            // @ts-ignore 
+            .call(drag())
+            .on("click", onClick)
 
         link
             .attr("x1", d => d.source.x)
@@ -58,9 +64,14 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         node
             .attr("cx", d => d.x)
             .attr("cy", d => d.y);
-
-        console.log(nodes, edges)
     // TODO onChange
+    }
+
+    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+    function onClick(event) {
+        const nodeData = event.currentTarget.__data__ as Node
+        nodeNameInput.value = nodeData.name
+        nodeNameInput.addEventListener('input', () => nodeData.name = nodeNameInput.value)
     }
   
   
@@ -92,7 +103,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         })
         update()
     }
-    const addNodeButton = graphContainer.getElementsByClassName("add-node")[0]
+    const addNodeButton = getFirstChildWithClassname(graphContainer, 'add-node')
     addNodeButton.addEventListener('click', addNode)
 
     const svgNode = svg.node()
