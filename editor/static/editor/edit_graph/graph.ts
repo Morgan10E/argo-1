@@ -96,6 +96,12 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         nodesInput.value = JSON.stringify(nodes)
         edgesInput.value = JSON.stringify(links.map(link => { return { from_node_id: link.source.id, to_node_id: link.target.id }}))
     }
+
+    const nodeInputControls = getFirstChildWithClassname(graphContainer, 'node-inputs')
+    function selectNode(nodeElement) {
+        nodeElement.classList.add('selected-node')
+        nodeInputControls.classList.remove('hidden')
+    }
     
     function getSelectedNodes() {
         return Array.from(graphContainer.getElementsByClassName('selected-node'))
@@ -106,6 +112,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         for (const node of selectedNodes) {
             node.classList.remove('selected-node')
         }
+        nodeInputControls.classList.add('hidden')
     }
 
     const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
@@ -124,7 +131,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         // TODO allow multiple select
         if (modeInput.value === 'node-select') {
             clearSelection()
-            event.currentTarget.classList.add('selected-node')
+            selectNode(event.currentTarget)
             nodeNameInput.value = event.currentTarget.__data__.name
         } else if (modeInput.value === 'edge-add') {
             // @ts-ignore
