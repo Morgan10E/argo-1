@@ -53,6 +53,8 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         .attr("class", "labels");
   
     
+    const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
+    const edgesInput = document.getElementById('edges-input') as HTMLInputElement
     function update() {
         const link = gLink
           .attr("stroke", "#aaa")
@@ -90,7 +92,9 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
             .attr("dx", d => d.x)
             .attr("dy", d => d.y - 10)
             .text(d => d.name );
-    // TODO onChange
+
+        nodesInput.value = JSON.stringify(nodes)
+        edgesInput.value = JSON.stringify(links.map(link => { return { from_node_id: link.source.id, to_node_id: link.target.id }}))
     }
     
     function getSelectedNodes() {
@@ -160,7 +164,7 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
     }
 
     function addNode() {
-        const nodeName = `placeholder-${Math.random()}`
+        const nodeName = `placeholder-${Math.ceil(Math.random() * 1000)}`
         nodes.push({
             id: nodeName,
             name: nodeName,
