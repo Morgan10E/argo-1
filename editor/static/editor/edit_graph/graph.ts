@@ -181,4 +181,5 @@ export function populateGraph(graphContainer: HTMLDivElement, nodes: Node[], edg
         throw new Error('encountered an issue making the svg')
     }
     graphContainer.append(svgNode);
+    update()
 }

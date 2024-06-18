@@ -4,11 +4,13 @@
 {% load static %}
 <link rel="stylesheet" type=text/css href="{% static 'editor/edit_graph/style.css' %}">
 <h1>Edit graph</h1>
-<form>
+<form method="post">
+    {% csrf_token %}
     <label for="graph-name">Name</label>
     <input id="graph-name" name="graph-name" value="{{ name }}"/>
     <input id="nodes-input" name="nodes-input" value="{{ nodes }}" readonly />
     <input id="edges-input" name="edges-input" value="{{ edges }}" readonly />
+    <input type="submit" />
 </form>
 <div id="editor-container">
     <div class="controls">
@@ -17,7 +19,7 @@
     <div>
         <div class="node-inputs">
             <label for="node-name">Node name</label>
-            <input id="node-name" name="node-name" value="{{ name }}"/>
+            <input id="node-name" name="node-name" />
             <label for="editing-mode">Editing mode</label>
             <select id="editing-mode" name="editing-mode">
                 <option value="node-select" selected>Node select</option>

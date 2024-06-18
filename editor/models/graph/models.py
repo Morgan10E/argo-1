@@ -42,3 +42,6 @@ class Edge(models.Model):
 
     from_node = models.ForeignKey("Node", on_delete=models.CASCADE, related_name="parent")
     to_node = models.ForeignKey("Node", on_delete=models.CASCADE, related_name="child")
+    
+    def __str__(self):
+        return f"{self.from_node} -> {self.to_node}"
