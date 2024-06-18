@@ -30,8 +30,8 @@ class Node(models.Model):
     
     # Attributes
     name = models.CharField(max_length=100)
-    # x = models.IntegerField()
-    # y = models.IntegerField()
+    x = models.IntegerField()
+    y = models.IntegerField()
     
     def __str__(self):
         return f"{self.name} (#{self.id})"
