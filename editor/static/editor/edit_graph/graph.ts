@@ -173,11 +173,3 @@ export function populateGraph(
     update()
     return update
 }
-
-/**
- * TODO
- * 1. refactor so drag is optional
- * 2. refactor so node controls can be configured (example: want to reuse this frontend stuff when viewing a live game;
- *    alternative controls would allow you to trigger or otherwise affect nodes)
- * 3. add 'delete links' functionality
- */

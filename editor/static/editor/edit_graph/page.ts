@@ -48,8 +48,18 @@ function createNodeOnClickCallback(nodes: Node[], edges: Edge[]) {
                 if (matchingEdges.length === 0) {
                     edges.push(newEdge)
                 }
-                // TODO update edges?
             }
+        } else if (modeInput.value === 'edge-delete') {
+          // @ts-ignore
+          const selectedNodes = getSelectedNodes().map(node => node.__data__)
+          const targetNode = nodeData
+          for (const selectedNode of selectedNodes) {
+              for (let i = edges.length - 1; i >= 0; i--) {
+                if (edges[i].from_node_id === selectedNode.id && edges[i].to_node_id === targetNode.id) {
+                  edges.splice(i, 1)
+                }
+              }
+          }
         }
     }
     return onNodeClick
