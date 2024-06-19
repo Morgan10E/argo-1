@@ -46,6 +46,7 @@ function createSvg() {
         .attr("height", height)
         .attr("viewBox", [-width / 2, -height / 2, width, height])
         .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif; user-select: none; border: 1px solid red")
+        // @ts-ignore
         .call(zoom())
 
     // arrowhead definition
