@@ -15,6 +15,4 @@ function getSerializedData<T>(elementId: string): T {
 const nodes = getSerializedData<Node[]>('nodes')
 const edges = getSerializedData<Edge[]>('edges')
 
-const graphContainer = document.getElementById('editor-container') as HTMLDivElement
-
-populateGraph(graphContainer, nodes, edges)
+populateGraph(nodes, edges)
