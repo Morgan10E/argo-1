@@ -89,7 +89,7 @@ function updateLinks(gLink, links) {
         .attr("marker-end", d => `url(${new URL(`#arrow-marker`, window.location.href)})`)
 }
 
-function updateNodes(gNode, nodes, update, onNodeClick) {
+function updateNodes(gNode, nodes, update, onNodeClick, draggable: boolean) {
     // Initialize the nodes
     const node = gNode
       .attr("stroke", "#aaa")
@@ -97,12 +97,14 @@ function updateNodes(gNode, nodes, update, onNodeClick) {
       .data(nodes)
       .join("path")
         .attr("d", d3.symbol(d3.symbolAsterisk)) // node radius
-        // @ts-ignore 
-        .call(drag(update))
         .on("click", onNodeClick)
 
     node
         .attr("transform", d => `translate(${d.x}, ${d.y})`)
+
+    if (draggable) {
+        node.call(drag(update))
+    }
 }
 
 function updateLabels(gLabel, nodes) {
@@ -117,13 +119,6 @@ function updateLabels(gLabel, nodes) {
         .text(d => d.name );
 }
 
-function updateFormInputs(nodes, links) {
-    const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
-    const edgesInput = document.getElementById('edges-input') as HTMLInputElement
-    nodesInput.value = JSON.stringify(nodes)
-    edgesInput.value = JSON.stringify(links.map(link => { return { from_node_id: link.source.id, to_node_id: link.target.id }}))
-}
-
 // node selection helpers
 function selectNode(nodeElement) {
     const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
@@ -131,7 +126,7 @@ function selectNode(nodeElement) {
     nodeInputControls.classList.remove('hidden')
 }
 
-function getSelectedNodes() {
+export function getSelectedNodes() {
     return Array.from(document.getElementsByClassName('selected-node'))
 }
 
@@ -142,18 +137,6 @@ function clearSelection() {
         node.classList.remove('selected-node')
     }
     nodeInputControls.classList.add('hidden')
-}
-
-function updateSelectedNodeNamesOnNodeNameChange(update: () => void) {
-    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
-    nodeNameInput.addEventListener('input', () => {
-        const selectedNodes = getSelectedNodes()
-        for (const node of selectedNodes) {
-            // @ts-ignore
-            node.__data__.name = nodeNameInput.value
-        }
-        update()
-    })
 }
 
 function createNodeOnClickCallback(nodes, links, update) {
@@ -203,7 +186,7 @@ function addNodeOnButtonClick(nodes, update) {
     addNodeButton.addEventListener('click', addNode)
 }
 
-export function populateGraph(nodes: Node[], edges: Edge[]) {
+export function populateGraph(nodes: Node[], edges: Edge[], { onChange, nodesDraggable }: { onChange: (nodes: Node[], edges: Edge[]) => void, nodesDraggable: boolean }): () => void {
     const nodesMap = {}
     nodes.forEach(node => nodesMap[node.id] = node)
     const links = edges.map(link => ({ source: nodesMap[link.from_node_id], target: nodesMap[link.to_node_id] }));
@@ -213,13 +196,13 @@ export function populateGraph(nodes: Node[], edges: Edge[]) {
 
     function update() {
         updateLinks(gLink, links)
-        updateNodes(gNode, nodes, update, createNodeOnClickCallback(nodes, links, update))
+        updateNodes(gNode, nodes, update, createNodeOnClickCallback(nodes, links, update), nodesDraggable)
         updateLabels(gLabel, nodes)
-
-        updateFormInputs(nodes, links)
+        
+        const linksToEdges = links.map(link => { return { from_node_id: link.source.id, to_node_id: link.target.id }})
+        onChange(nodes, linksToEdges)
     }
 
-    updateSelectedNodeNamesOnNodeNameChange(update)
     addNodeOnButtonClick(nodes, update)
 
     const svgNode = svg.node()
@@ -230,4 +213,13 @@ export function populateGraph(nodes: Node[], edges: Edge[]) {
     const graphContainer = document.getElementById('editor-container') as HTMLDivElement
     graphContainer.append(svgNode);
     update()
+    return update
 }
+
+/**
+ * TODO
+ * 1. refactor so drag is optional
+ * 2. refactor so node controls can be configured (example: want to reuse this frontend stuff when viewing a live game;
+ *    alternative controls would allow you to trigger or otherwise affect nodes)
+ * 3. add 'delete links' functionality
+ */
