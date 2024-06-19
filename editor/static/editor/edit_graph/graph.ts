@@ -149,13 +149,12 @@ export function populateGraph(
         nodesDraggable: boolean,
         onNodeClick: (nodeElement: EventTarget) => void,
     }): () => void {
-    const nodesMap = {}
-    nodes.forEach(node => nodesMap[node.id] = node)
-  
     const svg = createSvg()
     const [gLink, gNode, gLabel] = createLayers(svg)
 
     function update() {
+        const nodesMap = {}
+        nodes.forEach(node => nodesMap[node.id] = node)
         updateLinks(gLink, edges, nodesMap)
         updateNodes(gNode, nodes, update, onNodeClick, nodesDraggable)
         updateLabels(gLabel, nodes)
