@@ -11,6 +11,16 @@ import { Edge, Node } from "./types";
 const width = 640;
 const height = 400;
 
+function zoom() {
+    function handleZoom(e) {
+        d3.selectAll('svg g')
+            .attr('transform', e.transform)
+    }
+
+    return d3.zoom()
+        .on('zoom', handleZoom)
+}
+
 function drag(update: () => void) {    
     function dragged(event) {
         event.subject.x = event.x;
@@ -36,6 +46,7 @@ function createSvg() {
         .attr("height", height)
         .attr("viewBox", [-width / 2, -height / 2, width, height])
         .attr("style", "max-width: 100%; height: auto; font: 10px sans-serif; user-select: none; border: 1px solid red")
+        .call(zoom())
 
     // arrowhead definition
     svg.append("defs").append("marker")
