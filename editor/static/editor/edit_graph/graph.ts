@@ -11,11 +11,6 @@ import { Edge, Node } from "./types";
 const width = 640;
 const height = 400;
 
-function getFirstChildWithClassname(element, classname: string) {
-    return element.getElementsByClassName(classname)[0]
-}
-
-
 function drag(update: () => void) {    
     function dragged(event) {
         event.subject.x = event.x;
@@ -74,18 +69,18 @@ function createLayers(svg) {
     return [gLink, gNode, gLabel]
 }
 
-function updateLinks(gLink, links) {
+function updateLinks(gLink, edges: Edge[], nodesMap: { [nodeId: string]: Node }) {
     const link = gLink
         .attr("stroke", "#aaa")
         .selectAll("line")
-        .data(links)
+        .data(edges)
         .join("line")
 
     link
-        .attr("x1", d => d.source.x)
-        .attr("y1", d => d.source.y)
-        .attr("x2", d => d.target.x)
-        .attr("y2", d => d.target.y)
+        .attr("x1", d => nodesMap[d.from_node_id].x)
+        .attr("y1", d => nodesMap[d.from_node_id].y)
+        .attr("x2", d => nodesMap[d.to_node_id].x)
+        .attr("y2", d => nodesMap[d.to_node_id].y)
         .attr("marker-end", d => `url(${new URL(`#arrow-marker`, window.location.href)})`)
 }
 
@@ -97,7 +92,10 @@ function updateNodes(gNode, nodes, update, onNodeClick, draggable: boolean) {
       .data(nodes)
       .join("path")
         .attr("d", d3.symbol(d3.symbolAsterisk)) // node radius
-        .on("click", onNodeClick)
+        .on("click", (event) => {
+            onNodeClick(event.currentTarget)
+            update()
+        })
 
     node
         .attr("transform", d => `translate(${d.x}, ${d.y})`)
@@ -120,7 +118,7 @@ function updateLabels(gLabel, nodes) {
 }
 
 // node selection helpers
-function selectNode(nodeElement) {
+export function selectNode(nodeElement) {
     const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
     nodeElement.classList.add('selected-node')
     nodeInputControls.classList.remove('hidden')
@@ -130,7 +128,7 @@ export function getSelectedNodes() {
     return Array.from(document.getElementsByClassName('selected-node'))
 }
 
-function clearSelection() {
+export function clearSelection() {
     const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
     const selectedNodes = getSelectedNodes()
     for (const node of selectedNodes) {
@@ -139,71 +137,31 @@ function clearSelection() {
     nodeInputControls.classList.add('hidden')
 }
 
-function createNodeOnClickCallback(nodes, links, update) {
-    const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
-    function onNodeClick(event) {
-        const nodeElement = event.currentTarget
-        const nodeData = nodeElement.__data__
-        // clear current selection
-        // TODO allow multiple select
-        if (modeInput.value === 'node-select') {
-            clearSelection()
-            selectNode(nodeElement)
-            const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
-            nodeNameInput.value = nodeData.name
-        } else if (modeInput.value === 'edge-add') {
-            // @ts-ignore
-            const selectedNodes = getSelectedNodes().map(node => node.__data__)
-            const targetNode = nodeData
-            for (const selectedNode of selectedNodes) {
-                const newLink = {
-                    source: selectedNode,
-                    target: targetNode,
-                }
-                if (links.filter(link => link.source === newLink.source && link.target === newLink.target).length === 0) {
-                    links.push(newLink)
-                }
-                // TODO update edges?
-            }
-            update()
-        }
-    }
-    return onNodeClick
-}
-
-function addNodeOnButtonClick(nodes, update) {
-    function addNode() {
-        const nodeName = `placeholder-${Math.ceil(Math.random() * 1000)}`
-        nodes.push({
-            id: nodeName,
-            name: nodeName,
-            x: 0,
-            y: 0,
-        })
-        update()
-    }
-    const addNodeButton = document.getElementById('add-node') as HTMLButtonElement
-    addNodeButton.addEventListener('click', addNode)
-}
-
-export function populateGraph(nodes: Node[], edges: Edge[], { onChange, nodesDraggable }: { onChange: (nodes: Node[], edges: Edge[]) => void, nodesDraggable: boolean }): () => void {
+export function populateGraph(
+    nodes: Node[],
+    edges: Edge[],
+    {
+        onChange,
+        nodesDraggable,
+        onNodeClick,
+    }: {
+        onChange: (nodes: Node[], edges: Edge[]) => void,
+        nodesDraggable: boolean,
+        onNodeClick: (nodeElement: EventTarget) => void,
+    }): () => void {
     const nodesMap = {}
     nodes.forEach(node => nodesMap[node.id] = node)
-    const links = edges.map(link => ({ source: nodesMap[link.from_node_id], target: nodesMap[link.to_node_id] }));
   
     const svg = createSvg()
     const [gLink, gNode, gLabel] = createLayers(svg)
 
     function update() {
-        updateLinks(gLink, links)
-        updateNodes(gNode, nodes, update, createNodeOnClickCallback(nodes, links, update), nodesDraggable)
+        updateLinks(gLink, edges, nodesMap)
+        updateNodes(gNode, nodes, update, onNodeClick, nodesDraggable)
         updateLabels(gLabel, nodes)
         
-        const linksToEdges = links.map(link => { return { from_node_id: link.source.id, to_node_id: link.target.id }})
-        onChange(nodes, linksToEdges)
+        onChange(nodes, edges)
     }
-
-    addNodeOnButtonClick(nodes, update)
 
     const svgNode = svg.node()
     if (svgNode === null) {

@@ -1,39 +1,90 @@
 import type { Node, Edge } from "./types"
-import { populateGraph, getSelectedNodes } from "./graph"
+import { populateGraph, getSelectedNodes, clearSelection, selectNode } from "./graph"
 
 function getSerializedData<T>(elementId: string): T {
-  const element = document.getElementById(elementId)
-  if (element === null) {
-    throw new Error(`Element with ID ${elementId} not found`)
-  }
-  if (element.textContent === null) {
-    throw new Error(`Element with ID ${elementId} had no text content`)
-  }
-  return JSON.parse(element.textContent) as T;
+    const element = document.getElementById(elementId)
+    if (element === null) {
+        throw new Error(`Element with ID ${elementId} not found`)
+    }
+    if (element.textContent === null) {
+        throw new Error(`Element with ID ${elementId} had no text content`)
+    }
+    return JSON.parse(element.textContent) as T;
 }
 
 const nodes = getSerializedData<Node[]>('nodes')
 const edges = getSerializedData<Edge[]>('edges')
 
 function updateFormInputs(nodes: Node[], edges: Edge[]) {
-  const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
-  const edgesInput = document.getElementById('edges-input') as HTMLInputElement
-  nodesInput.value = JSON.stringify(nodes)
-  edgesInput.value = JSON.stringify(edges)
+    const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
+    const edgesInput = document.getElementById('edges-input') as HTMLInputElement
+    nodesInput.value = JSON.stringify(nodes)
+    edgesInput.value = JSON.stringify(edges)
 }
 
-const updateGraph = populateGraph(nodes, edges, { onChange: updateFormInputs, nodesDraggable: true })
+function createNodeOnClickCallback(nodes: Node[], edges: Edge[]) {
+    const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
+    modeInput.value = 'node-select'
+    function onNodeClick(nodeElement: EventTarget) {
+        // @ts-ignore
+        const nodeData = nodeElement.__data__
+        // clear current selection
+        // TODO allow multiple select
+        if (modeInput.value === 'node-select') {
+            clearSelection()
+            selectNode(nodeElement)
+            const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+            nodeNameInput.value = nodeData.name
+        } else if (modeInput.value === 'edge-add') {
+            // @ts-ignore
+            const selectedNodes = getSelectedNodes().map(node => node.__data__)
+            const targetNode = nodeData
+            for (const selectedNode of selectedNodes) {
+                const newEdge: Edge = {
+                    from_node_id: selectedNode.id,
+                    to_node_id: targetNode.id,
+                }
+                const matchingEdges = edges.filter(existingEdge => existingEdge.from_node_id === newEdge.from_node_id && existingEdge.to_node_id === newEdge.to_node_id)
+                if (matchingEdges.length === 0) {
+                    edges.push(newEdge)
+                }
+                // TODO update edges?
+            }
+        }
+    }
+    return onNodeClick
+}
+
+const onNodeClick = createNodeOnClickCallback(nodes, edges)
+
+const updateGraph = populateGraph(nodes, edges, { onChange: updateFormInputs, nodesDraggable: true, onNodeClick })
 
 function updateSelectedNodeNamesOnNodeNameChange(update: () => void) {
-  const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
-  nodeNameInput.addEventListener('input', () => {
-      const selectedNodes = getSelectedNodes()
-      for (const node of selectedNodes) {
-          // @ts-ignore
-          node.__data__.name = nodeNameInput.value
-      }
+    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+    nodeNameInput.addEventListener('input', () => {
+        const selectedNodes = getSelectedNodes()
+        for (const node of selectedNodes) {
+            // @ts-ignore
+            node.__data__.name = nodeNameInput.value
+        }
+        update()
+    })
+}
+
+function addNodeOnButtonClick(nodes, update) {
+  function addNode() {
+      const nodeName = `placeholder-${Math.ceil(Math.random() * 1000)}`
+      nodes.push({
+          id: nodeName,
+          name: nodeName,
+          x: 0,
+          y: 0,
+      })
       update()
-  })
+  }
+  const addNodeButton = document.getElementById('add-node') as HTMLButtonElement
+  addNodeButton.addEventListener('click', addNode)
 }
 
 updateSelectedNodeNamesOnNodeNameChange(updateGraph)
+addNodeOnButtonClick(nodes, updateGraph)
