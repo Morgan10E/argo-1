@@ -49,7 +49,7 @@ function createSvg() {
         // @ts-ignore
         .call(zoom())
 
-    // arrowhead definition
+    // arrowhead definition https://observablehq.com/@harrylove/draw-an-arrowhead-marker-connected-to-a-line-in-d3
     svg.append("defs").append("marker")
         .attr("id", "arrow-marker")
         .attr("viewBox", "0 -5 10 10")
