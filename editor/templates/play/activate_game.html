@@ -1,0 +1,12 @@
+{% extends 'editor/base.html' %}
+{% block title %}Launch game{% endblock %}
+{% block content %}
+<h1>Select a game to launch</h1>
+<div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <input type="submit" />
+    </form>
+</div>
+{% endblock %}
