@@ -87,3 +87,38 @@ def save_graph(name: str, nodes: list[SerializedNode], edges: list[SerializedEdg
             edge.delete()
     return graph.id
 
+
+class GraphIsNotTemplateError(ValueError):
+    pass
+
+
+def activate_game(graph_id: int = None, graph: Graph = None) -> int:
+    if graph_id is not None and graph is not None:
+        raise ValueError("activate_game expects either graph_id or graph; cannot provide both")
+    elif graph_id is None and graph is None:
+        raise ValueError("activate_game expects either graph_id or graph")
+    if graph_id is not None:
+        template = Graph.objects.get(id=graph_id)
+    else:
+        template = graph
+
+    if template.template is not None:
+        raise GraphIsNotTemplateError(f"Graph {graph_id} '{template.name}' is not a template")
+
+    num_games_for_template = len(Graph.objects.filter(template=template))
+    graph_nodes = Node.objects.filter(graph=template)
+    graph_edges = Edge.objects.filter(to_node__graph=template)
+    with transaction.atomic():
+        activated_game = Graph.objects.create(name=f"{template.name} - Game {num_games_for_template + 1}", template=template)
+        duplicate_nodes: dict[str, Node] = {}
+        for node in graph_nodes:
+            old_node_id = node.id
+            node.id = None
+            node.graph = activated_game
+            node.save()
+            duplicate_nodes[old_node_id] = node
+        for edge in graph_edges:
+            to_node = duplicate_nodes[edge.to_node.id]
+            from_node = duplicate_nodes[edge.from_node.id]
+            Edge.objects.create(from_node=from_node, to_node=to_node)
+    return activated_game.id
