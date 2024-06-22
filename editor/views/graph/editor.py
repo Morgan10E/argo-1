@@ -29,15 +29,17 @@ def edit_graph(request, graph_id=None):
         return redirect("/editor/list_graphs")
     if request.method == "POST":
         graph_name, graph_nodes, graph_edges = get_graph_data_from_request(request)
-        # try:
-        graph_id = graph_services.save_graph(name=graph_name, nodes=graph_nodes, edges=graph_edges, graph_id=graph_id)
-        # except Exception as e:
-        #     messages.error(request, f"Encountered unexpected error: {e}")
-        # else:
-        messages.success(request, f"Successfully saved graph!")
-        return redirect(f"/editor/edit_graph/{graph_id}")
+        try:
+            graph_id = graph_services.save_graph(name=graph_name, nodes=graph_nodes, edges=graph_edges, graph_id=graph_id)
+        except Exception as e:
+            messages.error(request, f"Encountered unexpected error: {e}")
+        else:
+            messages.success(request, f"Successfully saved graph!")
+            return redirect(f"/editor/edit_graph/{graph_id}")
     if graph_id is not None:
         graph = models.Graph.objects.get(id=graph_id)
+        if graph.template is not None:
+            messages.warning(request, f"This graph is not a template and cannot be edited. Edit template graph {graph.template.id}.")
         graph_name = graph.name
         # TODO: could this query take advantage of graphql?
         graph_nodes = models.Node.objects.filter(graph=graph)

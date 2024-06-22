@@ -74,6 +74,8 @@ def save_graph(name: str, nodes: list[SerializedNode], edges: list[SerializedEdg
         graph = Graph()
     else:
         graph = Graph.objects.get(id=graph_id)
+        if graph.template is not None:
+            raise ValueError(f"Cannot edit graph {graph_id}, as it is an active game and not a template; edit template graph {graph.template.id}")
     new_nodes, old_nodes = _filter_nodes(nodes)
     with transaction.atomic():
         graph.name = name
