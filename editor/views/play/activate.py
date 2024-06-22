@@ -17,7 +17,7 @@ def activate_game(request: HttpRequest):
                 messages.error(request, f"{e}")
             else:
                 messages.success(request, f"Activated game {game_id}")
-                # TODO: return redirect(f"/editor/view_game/{game_id}")
+                return redirect(f"/editor/view_game/{game_id}")
     form = ActivationForm()
     context = {
         "form": form,

@@ -40,20 +40,11 @@ def edit_graph(request, graph_id=None):
         graph = models.Graph.objects.get(id=graph_id)
         if graph.template is not None:
             messages.warning(request, f"This graph is not a template and cannot be edited. Edit template graph {graph.template.id}.")
-        graph_name = graph.name
-        # TODO: could this query take advantage of graphql?
-        graph_nodes = models.Node.objects.filter(graph=graph)
-        graph_edges = models.Edge.objects.filter(to_node__in=graph_nodes)
-        graph_nodes = [graph_serializers.serialize_node(node) for node in graph_nodes]
-        graph_edges = set(graph_edges)
-        graph_edges = [graph_serializers.serialize_edge(edge) for edge in graph_edges]
+        context = graph_serializers.serialize_graph(graph)
     else:
-        graph_name = "New graph"
-        graph_nodes = []
-        graph_edges = []
-    context = {
-        "name": graph_name,
-        "nodes": graph_nodes,
-        "edges": graph_edges,
-    }
+        context = {
+            "name": "New graph",
+            "nodes": [],
+            "edges": [],
+        }
     return render(request, "editor/edit_graph.html", context)
