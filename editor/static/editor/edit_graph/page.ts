@@ -1,5 +1,5 @@
-import type { Node, Edge } from "../generic/types"
-import { populateGraph, getSelectedNodes, clearSelection, selectNode } from "../generic/graph"
+import type { Node, Edge, NodeElement } from "../generic/types"
+import { populateGraph, getSelectedNodes, clearSelection, selectNode, changeNodeSelection } from "../generic/graph"
 import { getSerializedData } from "../generic/read_serialized_data"
 
 
@@ -16,14 +16,14 @@ function updateFormInputs(nodes: Node[], edges: Edge[]) {
 function createNodeOnClickCallback(nodes: Node[], edges: Edge[]) {
     const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
     modeInput.value = 'node-select'
-    function onNodeClick(nodeElement: EventTarget) {
-        // @ts-ignore
+    function onNodeClick(nodeElement: NodeElement) {
         const nodeData = nodeElement.__data__
         // clear current selection
         // TODO allow multiple select
         if (modeInput.value === 'node-select') {
-            clearSelection()
-            selectNode(nodeElement)
+            const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
+            nodeInputControls.classList.remove('hidden')
+            changeNodeSelection(nodeElement)
             const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
             nodeNameInput.value = nodeData.name
         } else if (modeInput.value === 'edge-add') {

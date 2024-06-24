@@ -22,4 +22,4 @@ def activate_game(request: HttpRequest):
     context = {
         "form": form,
     }
-    return render(request, "play/activate_game.html", context=context)
+    return render(request, "editor/activate_game.html", context=context)

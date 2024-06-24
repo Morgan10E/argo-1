@@ -6,7 +6,7 @@ declare global {
   const d3: typeof _d3;
 }
 
-import { Edge, Node } from "./types";
+import { Edge, GraphInput, Node, NodeElement } from "./types";
 
 const width = 640;
 const height = 400;
@@ -129,11 +129,14 @@ function updateLabels(gLabel, nodes) {
         .text(d => d.name );
 }
 
+export function changeNodeSelection(nodeElement: NodeElement) {
+    clearSelection()
+    selectNode(nodeElement)
+}
+
 // node selection helpers
-export function selectNode(nodeElement) {
-    const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
+export function selectNode(nodeElement: NodeElement) {
     nodeElement.classList.add('selected-node')
-    nodeInputControls.classList.remove('hidden')
 }
 
 export function getSelectedNodes() {
@@ -141,26 +144,21 @@ export function getSelectedNodes() {
 }
 
 export function clearSelection() {
-    const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
     const selectedNodes = getSelectedNodes()
     for (const node of selectedNodes) {
         node.classList.remove('selected-node')
     }
-    nodeInputControls.classList.add('hidden')
 }
 
 export function populateGraph(
     nodes: Node[],
     edges: Edge[],
-    {
+    options: GraphInput): () => void {
+    const {
         onChange,
         nodesDraggable,
-        onNodeClick,
-    }: {
-        onChange: (nodes: Node[], edges: Edge[]) => void,
-        nodesDraggable: boolean,
-        onNodeClick: (nodeElement: EventTarget) => void,
-    }): () => void {
+        onNodeClick = changeNodeSelection,
+    } = options
     const svg = createSvg()
     const [gLink, gNode, gLabel] = createLayers(svg)
 

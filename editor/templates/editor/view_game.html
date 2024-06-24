@@ -1,12 +1,15 @@
 {% extends 'editor/base.html' %}
 {% block title %}View game{% endblock %}
 {% block content %}
+{% load static %}
+<link rel="stylesheet" type=text/css href="{% static 'editor/generic/graph.css' %}">
 <h1>{{ name }}</h1>
 <div id="editor-container">
     <div class="controls">
     </div>
     <div>
-        <div id="node-inputs" class="hidden">
+        <div id="node-section" class="hidden">
+            <h2 id="node-name"></h2>
         </div>
     </div>
 </div>

@@ -21,4 +21,4 @@ def view(request: HttpRequest, game_id: int = None):
         return redirect(f"/editor/edit_graph/{game_id}")
     
     context = serialize_graph(game)
-    return render(request, "play/view_game.html", context=context)
+    return render(request, "editor/view_game.html", context=context)
