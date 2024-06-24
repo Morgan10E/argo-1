@@ -96,6 +96,11 @@ function updateLinks(gLink, edges: Edge[], nodesMap: { [nodeId: string]: Node })
         .attr("marker-end", d => `url(${new URL(`#arrow-marker`, window.location.href)})`)
 }
 
+function getNodeShapeForType(node: Node): d3.SymbolType {
+    if (node.type === 'wait') return d3.symbolCross
+    return d3.symbolAsterisk
+}
+
 function updateNodes(gNode, nodes, update, onNodeClick, draggable: boolean) {
     // Initialize the nodes
     const node = gNode
@@ -103,14 +108,14 @@ function updateNodes(gNode, nodes, update, onNodeClick, draggable: boolean) {
       .selectAll("path")
       .data(nodes)
       .join("path")
-        .attr("d", d3.symbol(d3.symbolAsterisk)) // node radius
+        .attr("d", d => d3.symbol(getNodeShapeForType(d))())
+        .attr("transform", d => `translate(${d.x}, ${d.y})`)
+
+    node
         .on("click", (event) => {
             onNodeClick(event.currentTarget)
             update()
         })
-
-    node
-        .attr("transform", d => `translate(${d.x}, ${d.y})`)
 
     if (draggable) {
         node.call(drag(update))
