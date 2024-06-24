@@ -3,6 +3,8 @@ export type Node = {
     name: string
     x: number
     y: number
+    type: string
+    status: string
 }
 
 export type NodeElement = SVGPathElement & {
