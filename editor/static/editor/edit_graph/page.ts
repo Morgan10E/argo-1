@@ -1,16 +1,7 @@
-import type { Node, Edge } from "./types"
-import { populateGraph, getSelectedNodes, clearSelection, selectNode } from "./graph"
+import type { Node, Edge } from "../generic/types"
+import { populateGraph, getSelectedNodes, clearSelection, selectNode } from "../generic/graph"
+import { getSerializedData } from "../generic/read_serialized_data"
 
-function getSerializedData<T>(elementId: string): T {
-    const element = document.getElementById(elementId)
-    if (element === null) {
-        throw new Error(`Element with ID ${elementId} not found`)
-    }
-    if (element.textContent === null) {
-        throw new Error(`Element with ID ${elementId} had no text content`)
-    }
-    return JSON.parse(element.textContent) as T;
-}
 
 const nodes = getSerializedData<Node[]>('nodes')
 const edges = getSerializedData<Edge[]>('edges')
