@@ -43,6 +43,8 @@ class Node(models.Model):
 
     type = models.CharField(max_length=100, help_text="The type of node; examples: wait, action, logic")
     status = models.CharField(max_length=100, help_text="The current status of this node; examples: waiting, triggered, errored")
+
+    node_data = models.JSONField(blank=True, null=True)
     
     def __str__(self):
         return f"{self.name} (#{self.id})"
