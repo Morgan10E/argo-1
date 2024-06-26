@@ -101,13 +101,20 @@ function getNodeShapeForType(node: Node): d3.SymbolType {
     return d3.symbolAsterisk
 }
 
+function getNodeColorForStatus(node: Node): '#aaa' | 'red' | 'green' {
+    if (node.status === 'waiting') return '#aaa'
+    if (node.status === 'triggered') return 'green'
+    return 'red'
+}
+
 function updateNodes(gNode, nodes, update, onNodeClick, draggable: boolean) {
     // Initialize the nodes
     const node = gNode
-      .attr("stroke", "#aaa")
       .selectAll("path")
       .data(nodes)
       .join("path")
+        .attr("stroke", d => getNodeColorForStatus(d))
+        .attr("fill", d => getNodeColorForStatus(d))
         .attr("d", d => d3.symbol(getNodeShapeForType(d))())
         .attr("transform", d => `translate(${d.x}, ${d.y})`)
 
