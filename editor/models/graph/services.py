@@ -93,6 +93,9 @@ def save_graph(name: str, nodes: list[SerializedNode], edges: list[SerializedEdg
 class GraphIsNotTemplateError(ValueError):
     pass
 
+class GraphIsTemplateError(ValueError):
+    pass
+
 
 def activate_game(graph_id: int = None, graph: Graph = None) -> int:
     if graph_id is not None and graph is not None:
@@ -124,3 +127,27 @@ def activate_game(graph_id: int = None, graph: Graph = None) -> int:
             from_node = duplicate_nodes[edge.from_node.id]
             Edge.objects.create(from_node=from_node, to_node=to_node)
     return activated_game.id
+
+
+def update_game_node(game: int | str | Graph = None, node: int | str | Node = None, status: str = None):
+    if node is None or status is None:
+        raise ValueError("Must provide node and new status")
+
+    if isinstance(node, (int, str)):
+        node = Node.objects.get(id=node)
+
+    if game is not None:
+        if isinstance(game, (int, str)):
+            game = Graph.objects.get(id=game)
+
+        if game.template is None:
+            raise GraphIsTemplateError(f"Graph {game} is a template and its nodes cannot have status changes.")
+
+        if node.graph != game:
+            raise ValueError(f"Node {node} is not a part of game {game}.")
+
+    if status != 'waiting' and status != 'triggered' and status != 'errored':
+        raise ValueError(f"Status must be one of: waiting, triggered, errored.")
+
+    node.status = status
+    node.save()

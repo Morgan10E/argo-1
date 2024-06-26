@@ -20,5 +20,10 @@ def view(request: HttpRequest, game_id: int = None):
         messages.warning(request, f"Game {game_id} is a template and not an active game and cannot be viewed.")
         return redirect(f"/editor/edit_graph/{game_id}")
     
-    context = serialize_graph(game)
+    serialized_graph = serialize_graph(game)
+    context = {
+        "game_id": game_id,
+        "statuses": ["waiting", "triggered", "errored"],
+    }
+    context.update(serialized_graph)
     return render(request, "editor/view_game.html", context=context)

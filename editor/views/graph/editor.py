@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.http import HttpRequest
 import editor.models as models
 import editor.models.graph.serializers as graph_serializers
 import editor.models.graph.services as graph_services
@@ -13,7 +14,7 @@ def list_graphs(request):
     return render(request, "editor/list_graphs.html", context)
 
 
-def get_graph_data_from_request(request):
+def get_graph_data_from_request(request: HttpRequest):
     graph_name = request.POST['graph-name']
     nodes = json.loads(request.POST['nodes-input'])
     edges = json.loads(request.POST['edges-input'])
