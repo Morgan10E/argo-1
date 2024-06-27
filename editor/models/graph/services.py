@@ -108,7 +108,7 @@ class GraphIsTemplateError(ValueError):
 
 
 def activate_game(graph_id: int = None, graph: Graph = None) -> int:
-    # TODO validate game graph structure is valid (only nodes with multiple parents are logic nodes)
+    # TODO validate game graph structure is valid (only nodes with multiple parents are logic nodes; logic nodes have at least one parent)
     if graph_id is not None and graph is not None:
         raise ValueError("activate_game expects either graph_id or graph; cannot provide both")
     elif graph_id is None and graph is None:
@@ -140,33 +140,22 @@ def activate_game(graph_id: int = None, graph: Graph = None) -> int:
     return activated_game.id
 
 
-def _logic_node_will_auto_trigger(parent_nodes: list[Node], logic: str) -> bool:
-    if len(parent_nodes) == 0:
-        return True
-
-    parent_nodes_triggered = [parent_node.status == 'triggered' for parent_node in parent_nodes]
-    logic = logic.lower()
-    if logic == 'and':
-        return all(parent_nodes_triggered)
-    if logic == 'or':
-        return any(parent_nodes_triggered)
-    return False
-
-
-def _node_will_auto_trigger(node: Node):
-    if node.type == 'wait':
-        raise ValueError(f"Node {node} is a 'wait' node, and can only be triggered manually or by another actor (not auto-triggered)")
+def _update_logic_node(node: Node) -> bool:
     edges_to_node = Edge.objects.filter(to_node=node)
     parent_nodes = [edge.from_node for edge in edges_to_node]
-    # action node: expect 1 parent node, and true if parent has triggered
-    if node.type == 'action':
-        return parent_nodes[0].status == 'triggered'
 
-    # logic node: depending on the type of the logic node, handle differently
-    if node.type == 'logic':
-        logic = node.node_data['type']
-        return _logic_node_will_auto_trigger(parent_nodes=parent_nodes, logic=logic)
-    
+    parent_nodes_triggered = [parent_node.status == 'triggered' for parent_node in parent_nodes]
+    logic = node.node_data['type']
+    logic = logic.lower()
+    node_triggered = False
+    if logic == 'and' and all(parent_nodes_triggered):
+        node_triggered = True
+    if logic == 'or' and any(parent_nodes_triggered):
+        node_triggered = True
+    if node_triggered:
+        _set_node_status(node, 'triggered')
+    else:
+        _set_node_status(node, 'waiting')
     return False
 
 
@@ -176,12 +165,15 @@ def _set_node_status(node: Node, status: str):
     node.save()
 
     # if node is changed, check if dependent nodes should be changed as well (action or logic)
-    if original_status != 'triggered' and node.status == 'triggered':
-        edges_from_node = Edge.objects.filter(from_node=node, to_node__status='waiting', to_node__type__in=['action', 'logic'])
+    if original_status != node.status:
+        edges_from_node = Edge.objects.filter(from_node=node, to_node__type__in=['action', 'logic'])
         dependent_nodes = [edge.to_node for edge in edges_from_node]
         for dependent_node in dependent_nodes:
-            if _node_will_auto_trigger(dependent_node):
-                _set_node_status(dependent_node, 'triggered')
+            # action node status matches that of its parent
+            if dependent_node.type == 'action':
+                _set_node_status(dependent_node, node.status)
+            if dependent_node.type == 'logic':
+                _update_logic_node(dependent_node)
 
 
 def update_game_node(game: int | str | Graph = None, node: int | str | Node = None, status: str = None):
