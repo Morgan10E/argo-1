@@ -13,44 +13,58 @@ function updateFormInputs(nodes: Node[], edges: Edge[]) {
     edgesInput.value = JSON.stringify(edges)
 }
 
+function setNodeSelected(clickedNodeElement: NodeElement) {
+    const nodeData = clickedNodeElement.__data__
+    const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
+    nodeInputControls.classList.remove('hidden')
+    changeNodeSelection(clickedNodeElement)
+    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+    nodeNameInput.value = nodeData.name
+}
+
+function addEdges(clickedNodeElement: NodeElement) {
+    const nodeData = clickedNodeElement.__data__
+    // @ts-ignore
+    const selectedNodes = getSelectedNodes().map(node => node.__data__)
+    const targetNode = nodeData
+    for (const selectedNode of selectedNodes) {
+        const newEdge: Edge = {
+            from_node_id: selectedNode.id,
+            to_node_id: targetNode.id,
+        }
+        const matchingEdges = edges.filter(existingEdge => existingEdge.from_node_id === newEdge.from_node_id && existingEdge.to_node_id === newEdge.to_node_id)
+        if (matchingEdges.length === 0) {
+            edges.push(newEdge)
+        }
+    }
+}
+
+function deleteEdges(clickedNodeElement: NodeElement) {
+    const nodeData = clickedNodeElement.__data__
+    // @ts-ignore
+    const selectedNodes = getSelectedNodes().map(node => node.__data__)
+    const targetNode = nodeData
+    for (const selectedNode of selectedNodes) {
+        for (let i = edges.length - 1; i >= 0; i--) {
+          if (edges[i].from_node_id === selectedNode.id && edges[i].to_node_id === targetNode.id) {
+            edges.splice(i, 1)
+          }
+        }
+    }
+}
+
 function createNodeOnClickCallback(nodes: Node[], edges: Edge[]) {
     const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
     modeInput.value = 'node-select'
     function onNodeClick(nodeElement: NodeElement) {
-        const nodeData = nodeElement.__data__
         // clear current selection
         // TODO allow multiple select
         if (modeInput.value === 'node-select') {
-            const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
-            nodeInputControls.classList.remove('hidden')
-            changeNodeSelection(nodeElement)
-            const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
-            nodeNameInput.value = nodeData.name
+            setNodeSelected(nodeElement)
         } else if (modeInput.value === 'edge-add') {
-            // @ts-ignore
-            const selectedNodes = getSelectedNodes().map(node => node.__data__)
-            const targetNode = nodeData
-            for (const selectedNode of selectedNodes) {
-                const newEdge: Edge = {
-                    from_node_id: selectedNode.id,
-                    to_node_id: targetNode.id,
-                }
-                const matchingEdges = edges.filter(existingEdge => existingEdge.from_node_id === newEdge.from_node_id && existingEdge.to_node_id === newEdge.to_node_id)
-                if (matchingEdges.length === 0) {
-                    edges.push(newEdge)
-                }
-            }
+            addEdges(nodeElement)
         } else if (modeInput.value === 'edge-delete') {
-          // @ts-ignore
-          const selectedNodes = getSelectedNodes().map(node => node.__data__)
-          const targetNode = nodeData
-          for (const selectedNode of selectedNodes) {
-              for (let i = edges.length - 1; i >= 0; i--) {
-                if (edges[i].from_node_id === selectedNode.id && edges[i].to_node_id === targetNode.id) {
-                  edges.splice(i, 1)
-                }
-              }
-          }
+            deleteEdges(nodeElement)
         }
     }
     return onNodeClick
