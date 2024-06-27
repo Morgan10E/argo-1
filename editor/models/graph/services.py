@@ -17,13 +17,26 @@ def _filter_nodes(nodes: list[SerializedNode]) -> tuple[list[SerializedNode], li
     return new_nodes, old_nodes
 
 
+def _update_node(node: Node, serialized_node: SerializedNode):
+    node.name = serialized_node['name']
+    node.x = serialized_node['x']
+    node.y = serialized_node['y']
+    node.type = serialized_node['type']
+    node.node_data = serialized_node['node_data']
+    node.status = serialized_node['status']
+    node.save()
+
+
 def _create_new_nodes(graph: Graph, nodes: list[SerializedNode]) -> dict[int, int]:
     """
     Creates new nodes for the graph, and returns a map of the placeholder id -> new id for use in creating edges.
     """
     placeholder_to_new_node_map: dict[str, str] = {}
     for node in nodes:
-        new_node = Node.objects.create(graph=graph, name=node['name'], x=node['x'], y=node['y'])
+        new_node = Node(
+            graph=graph,
+        )
+        _update_node(new_node, node)
         placeholder_to_new_node_map[node['id']] = new_node.id
     return placeholder_to_new_node_map
 
@@ -34,10 +47,7 @@ def _update_old_nodes(nodes: list[SerializedNode]):
     """
     for node in nodes:
         old_node = Node.objects.get(id=node['id'])
-        old_node.name = node['name']
-        old_node.x = node['x']
-        old_node.y = node['y']
-        old_node.save()
+        _update_node(old_node, node)
 
 
 def _overwrite_placeholder_edge_ids(edges: list[SerializedEdge], placeholder_to_node_id: dict[int, int]):

@@ -22,7 +22,6 @@ function revealNodeDataIfRelevant() {
     nodeDataContainer.classList.add('hidden')
   }
 }
-nodeTypeSelect.addEventListener('change', revealNodeDataIfRelevant)
 
 const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
 const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
@@ -32,7 +31,8 @@ function setNodeSelected(clickedNodeElement: NodeElement) {
     nodeInputControls.classList.remove('hidden')
     changeNodeSelection(clickedNodeElement)
     nodeNameInput.value = nodeData.name
-    nodeDataInput.value = nodeData.node_data
+    nodeDataInput.value = JSON.stringify(nodeData.node_data, undefined, 2)
+    nodeTypeSelect.value = nodeData.type
     revealNodeDataIfRelevant()
 }
 
@@ -88,31 +88,48 @@ const onNodeClick = createNodeOnClickCallback(nodes, edges)
 
 const updateGraph = populateGraph(nodes, edges, { onChange: updateFormInputs, nodesDraggable: true, onNodeClick })
 
-function updateSelectedNodeNamesOnNodeNameChange(update: () => void) {
-    nodeNameInput.addEventListener('input', () => {
-        const selectedNodes = getSelectedNodes()
-        for (const node of selectedNodes) {
-            // @ts-ignore
-            node.__data__.name = nodeNameInput.value
-        }
-        update()
+function addNode() {
+    const nodeName = `placeholder-${Math.ceil(Math.random() * 1000)}`
+    nodes.push({
+        id: nodeName,
+        name: nodeName,
+        x: 0,
+        y: 0,
+        type: 'wait',
+        node_data: '',
+        status: 'waiting',
     })
+    updateGraph()
 }
+const addNodeButton = document.getElementById('add-node') as HTMLButtonElement
+addNodeButton.addEventListener('click', addNode)
 
-function addNodeOnButtonClick(nodes, update) {
-  function addNode() {
-      const nodeName = `placeholder-${Math.ceil(Math.random() * 1000)}`
-      nodes.push({
-          id: nodeName,
-          name: nodeName,
-          x: 0,
-          y: 0,
-      })
-      update()
+// input callbacks
+
+nodeNameInput.addEventListener('input', () => {
+  const selectedNodes = getSelectedNodes()
+  for (const node of selectedNodes) {
+      // @ts-ignore
+      node.__data__.name = nodeNameInput.value
   }
-  const addNodeButton = document.getElementById('add-node') as HTMLButtonElement
-  addNodeButton.addEventListener('click', addNode)
-}
+  updateGraph()
+})
 
-updateSelectedNodeNamesOnNodeNameChange(updateGraph)
-addNodeOnButtonClick(nodes, updateGraph)
+nodeTypeSelect.addEventListener('change', () => {
+  revealNodeDataIfRelevant()
+  const selectedNodes = getSelectedNodes()
+  for (const node of selectedNodes) {
+      // @ts-ignore
+      node.__data__.type = nodeTypeSelect.value
+  }
+  updateGraph()
+})
+
+nodeDataInput.addEventListener('input', () => {
+  const selectedNodes = getSelectedNodes()
+  for (const node of selectedNodes) {
+      // @ts-ignore
+      node.__data__.node_data = JSON.parse(nodeDataInput.value)
+  }
+  updateGraph()
+})

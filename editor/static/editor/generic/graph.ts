@@ -98,6 +98,7 @@ function updateLinks(gLink, edges: Edge[], nodesMap: { [nodeId: string]: Node })
 
 function getNodeShapeForType(node: Node): d3.SymbolType {
     if (node.type === 'wait') return d3.symbolCross
+    if (node.type === 'logic') return d3.symbolDiamond
     return d3.symbolAsterisk
 }
 
