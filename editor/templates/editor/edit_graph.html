@@ -18,14 +18,30 @@
     </div>
     <div>
         <div id="node-inputs" class="hidden">
-            <label for="node-name">Node name</label>
-            <input id="node-name" name="node-name" />
-            <label for="editing-mode">Editing mode</label>
-            <select id="editing-mode" name="editing-mode">
-                <option value="node-select" selected>Node select</option>
-                <option value="edge-add">Add edge</option>
-                <option value="edge-delete">Delete edge</option>
-            </select>
+            <div>
+                <label for="node-name">Node name</label>
+                <input id="node-name" name="node-name" />
+            </div>
+            <div>
+                <label for="node-type">Node type</label>
+                <select id="node-type" name="node-type">
+                    {% for node_type in node_types %}
+                        <option value="{{ node_type }}">{{ node_type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div id="node-data-container" class="hidden">
+                <label for="node-data">Node data</label>
+                <textarea id="node-data" name="node-data"></textarea>
+            </div>
+            <div>
+                <label for="editing-mode">Editing mode</label>
+                <select id="editing-mode" name="editing-mode">
+                    <option value="node-select" selected>Node select</option>
+                    <option value="edge-add">Add edge</option>
+                    <option value="edge-delete">Delete edge</option>
+                </select>
+            </div>
         </div>
     </div>
 </div>

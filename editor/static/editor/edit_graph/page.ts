@@ -6,20 +6,34 @@ import { getSerializedData } from "../generic/read_serialized_data"
 const nodes = getSerializedData<Node[]>('nodes')
 const edges = getSerializedData<Edge[]>('edges')
 
+const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
+const edgesInput = document.getElementById('edges-input') as HTMLInputElement
 function updateFormInputs(nodes: Node[], edges: Edge[]) {
-    const nodesInput = document.getElementById('nodes-input') as HTMLInputElement
-    const edgesInput = document.getElementById('edges-input') as HTMLInputElement
     nodesInput.value = JSON.stringify(nodes)
     edgesInput.value = JSON.stringify(edges)
 }
 
+const nodeTypeSelect = document.getElementById('node-type') as HTMLSelectElement
+const nodeDataContainer = document.getElementById('node-data-container') as HTMLDivElement
+function revealNodeDataIfRelevant() {
+  if (nodeTypeSelect.value === 'action' || nodeTypeSelect.value === 'logic') {
+    nodeDataContainer.classList.remove('hidden')
+  } else {
+    nodeDataContainer.classList.add('hidden')
+  }
+}
+nodeTypeSelect.addEventListener('change', revealNodeDataIfRelevant)
+
+const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
+const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
+const nodeDataInput = document.getElementById('node-data') as HTMLTextAreaElement
 function setNodeSelected(clickedNodeElement: NodeElement) {
     const nodeData = clickedNodeElement.__data__
-    const nodeInputControls = document.getElementById('node-inputs') as HTMLDivElement
     nodeInputControls.classList.remove('hidden')
     changeNodeSelection(clickedNodeElement)
-    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
     nodeNameInput.value = nodeData.name
+    nodeDataInput.value = nodeData.node_data
+    revealNodeDataIfRelevant()
 }
 
 function addEdges(clickedNodeElement: NodeElement) {
@@ -53,8 +67,8 @@ function deleteEdges(clickedNodeElement: NodeElement) {
     }
 }
 
+const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
 function createNodeOnClickCallback(nodes: Node[], edges: Edge[]) {
-    const modeInput = document.getElementById('editing-mode') as HTMLSelectElement
     modeInput.value = 'node-select'
     function onNodeClick(nodeElement: NodeElement) {
         // clear current selection
@@ -75,7 +89,6 @@ const onNodeClick = createNodeOnClickCallback(nodes, edges)
 const updateGraph = populateGraph(nodes, edges, { onChange: updateFormInputs, nodesDraggable: true, onNodeClick })
 
 function updateSelectedNodeNamesOnNodeNameChange(update: () => void) {
-    const nodeNameInput = document.getElementById('node-name') as HTMLInputElement
     nodeNameInput.addEventListener('input', () => {
         const selectedNodes = getSelectedNodes()
         for (const node of selectedNodes) {

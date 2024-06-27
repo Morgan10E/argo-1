@@ -5,6 +5,7 @@ export type Node = {
     y: number
     type: string
     status: string
+    node_data: string
 }
 
 export type NodeElement = SVGPathElement & {

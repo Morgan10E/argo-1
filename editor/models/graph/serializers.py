@@ -9,6 +9,7 @@ class SerializedNode(TypedDict):
     y: int
     type: str
     status: str
+    node_data: dict
 
 
 def serialize_node(node: Node) -> SerializedNode:
@@ -19,6 +20,7 @@ def serialize_node(node: Node) -> SerializedNode:
         "y": node.y,
         "type": node.type,
         "status": node.status,
+        "node_data": node.node_data,
     }
 
 

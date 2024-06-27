@@ -41,11 +41,15 @@ def edit_graph(request, graph_id=None):
         graph = models.Graph.objects.get(id=graph_id)
         if graph.template is not None:
             messages.warning(request, f"This graph is not a template and cannot be edited. Edit template graph {graph.template.id}.")
-        context = graph_serializers.serialize_graph(graph)
+        serialized_graph = graph_serializers.serialize_graph(graph)
     else:
-        context = {
+        serialized_graph = {
             "name": "New graph",
             "nodes": [],
             "edges": [],
         }
+    context = {
+        "node_types": ["wait", "action", "logic"],
+    }
+    context.update(serialized_graph)
     return render(request, "editor/edit_graph.html", context)
