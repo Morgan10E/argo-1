@@ -19,6 +19,6 @@ Django-powered AI scavenger hunt game
 1. ~Build 'wait' type, 'waiting' and 'triggered' statuses~
 2. ~Build 'game instance' - game can be created from a template~
 3. ~Build game viewing page; game viewing page allows user to manually trigger nodes~
-4. Build 'logic' type; this requires additional metadata (such as which logic type it is), which means we need to figure out how we want to structure that metadata
+4. ~Build 'logic' type; this requires additional metadata (such as which logic type it is), which means we need to figure out how we want to structure that metadata~
 5. Game viewing page shows live updates; https://stackoverflow.com/questions/56913676/dynamic-updates-in-real-time-to-a-django-template
 6. Build Node -> Client(?) mapping. Goal: allow clients to be ignorant of which game they are in, which node they need to activate/wait for. They should be connected to the orchestrator and made available for use ('hello, this is my unique ID'; analogy of Bluetooth pairing), and the orchestrator allows the user to attach the clients to various nodes ('client activated' -> 'wait node triggered'; 'client polled' -> 'action node status').
