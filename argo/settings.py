@@ -41,6 +41,7 @@ CSRF_TRUSTED_ORIGINS = [f"https://{ROOT_DOMAIN}"]
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "editor.apps.EditorConfig",
     'django.contrib.admin',
     'django.contrib.auth',
@@ -78,7 +79,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'argo.wsgi.application'
+# WSGI_APPLICATION = 'argo.wsgi.application'
+ASGI_APPLICATION = 'argo.asgi.application'
 
 
 # Database

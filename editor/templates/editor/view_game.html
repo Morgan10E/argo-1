@@ -26,6 +26,7 @@
 </div>
 {{ nodes|json_script:"nodes" }}
 {{ edges|json_script:"edges" }}
+{{ game_id|json_script:"game-id" }}
 <!-- importing d3 -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 {% include "./built/view_game.html" %}

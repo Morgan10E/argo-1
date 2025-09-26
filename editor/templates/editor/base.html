@@ -11,13 +11,11 @@
         {% comment %}
             It may make sense to make an even higher-level 'base' for use across the site. If so, messages should go there.
         {% endcomment %}
-        {% if messages %}
-            <ul class="messages">
-                {% for message in messages %}
-                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+        <ul id="page-messages" class="messages">
+            {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
         <div style="margin: 5px;">
             {% block content %}
             <h1>Hello World!</h1>
